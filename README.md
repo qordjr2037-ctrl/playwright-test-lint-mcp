@@ -1,5 +1,7 @@
 # Playwright Test Lint MCP (TestFoundry)
 
+> **[Try Free Online Playwright Flaky Test Linter (5-Second Browser Audit)](https://qordjr2037-ctrl.github.io/playwright-test-lint-mcp/)** — paste any `*.spec.ts` to catch 12 flakiness & brittle-selector anti-patterns locally, or [get 5 free Playwright smoke tests for your URL](https://4eok.185.8.106.224.sslip.io/h/K101?utm_source=github-readme).
+
 Zero-dependency local stdio **MCP server** & **CLI** that audits Playwright and Cypress E2E test specs against **12 flakiness, fragile-selector, and CI reliability rules** — returning line-level findings, stability scores (0–100), and concrete auto-waiting locator fixes.
 
 - **Free Online Linter (No Install)**: https://qordjr2037-ctrl.github.io/playwright-test-lint-mcp/
