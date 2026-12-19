@@ -45,7 +45,7 @@
 <div class="wrap">
   <div class="cta" style="padding:12px 16px;margin-bottom:16px">
     <div><strong>5-Second Free E2E Flakiness Audit</strong> — paste a spec below or request 5 free Playwright smoke tests for your URL (&lt;60s).</div>
-    <a id="topCtaLink" href="#oneClickOrderForm" onclick="try{ping('cta')}catch(_){}">Get 5 Free Smoke Tests &rarr;</a>
+    <button type="button" id="topCtaLink" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer">&#9889; Get 5 Free Smoke Tests (No Email) &rarr;</button>
   </div>
   <h1>Playwright Flaky Test Linter &amp; Selector Auditor</h1>
   <p class="sub">100% client-side audit for Playwright &amp; Cypress E2E specs (12 flakiness &amp; CI anti-pattern rules). Zero code leaves your browser. Also available as an <a href="https://github.com/qordjr2037-ctrl/playwright-test-lint-mcp" style="color:#8cb4ff">MCP Server (.mcpb)</a>.</p>
@@ -64,6 +64,10 @@
   </div>
 
   <div class="card" id="resultCard">
+    <div id="resTopCta" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(22,163,74,.14);border:1px solid #16a34a;border-radius:10px;padding:10px 12px;margin-bottom:12px">
+      <div style="font-size:0.88rem;color:#dcfce7"><strong>1-Tap Free AI Fix:</strong> Get 5 self-healing Playwright smoke tests &amp; locator fixes in &lt;60s (No Email).</div>
+      <button type="button" id="resTopFreeBtn" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:0.88rem">&#9889; Get Free 60s Playwright Fix (No Email) &rarr;</button>
+    </div>
     <div class="score-row" id="summary"></div>
     <div id="findings"></div>
   </div>
@@ -218,19 +222,22 @@ document.getElementById('ctaLink').addEventListener('click', () => sendBeacon('c
 
 <!-- ONE_CLICK_ORDER_FORM_V1 -->
 <section id="oneClickOrderBox" style="max-width:960px;margin:18px auto 24px;background:linear-gradient(135deg,#111c3a,#1b1742);border:1px solid #4f8cff;border-radius:12px;padding:18px;color:#e6ecff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
-  <h2 style="margin:0 0 6px;font-size:1.1rem;color:#fff">1-Click Automated Fix &amp; Full AI Deliverable (K101)</h2>
-  <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5ff">Submit your input directly below — start with a free AI report or jump straight to Pro checkout (Polar).</p>
+  <h2 style="margin:0 0 6px;font-size:1.1rem;color:#fff">1-Click Automated Fix &amp; Full AI Deliverable (K101 · &lt;60s)</h2>
+  <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5ff">Tap once for a free AI Playwright fix &amp; 5 smoke tests in &lt;60s (no email required) or jump to Pro checkout (Polar).</p>
   <form id="oneClickOrderForm" method="post" action="https://4eok.185.8.106.224.sslip.io/h/K101/order" target="_blank">
     <input type="hidden" name="lang" value="en">
     <input type="hidden" name="utm_source" value="gh-testfoundry-1click">
     <input type="text" name="website" value="" style="display:none" tabindex="-1" autocomplete="off">
-    <label for="ocf_url" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">App / Staging URL to generate & heal E2E tests (required)</label><input id="ocf_url" type="text" name="url" placeholder="https://staging.yourapp.com" required style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px"><label for="ocf_repo" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">GitHub Repo URL (optional)</label><input id="ocf_repo" type="text" name="repo" placeholder="https://github.com/org/repo" style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px"><label for="ocf_email" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Work Email (optional)</label><input id="ocf_email" type="email" name="email" placeholder="you@company.com" style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px">
-    <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:12.5px;color:#cbd5ff;cursor:pointer">
+    <details id="ocfExtraDetails" style="margin:8px 0">
+      <summary style="cursor:pointer;font-size:13px;color:#93c5fd;font-weight:600">Optional: custom staging URL, GitHub repo, or work email (not required for 1-Tap free report)</summary>
+      <label for="ocf_url" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">App / Staging URL to generate &amp; heal E2E tests (default prefilled)</label><input id="ocf_url" type="text" name="url" placeholder="https://staging.yourapp.com" required style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px"><label for="ocf_repo" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">GitHub Repo URL (optional)</label><input id="ocf_repo" type="text" name="repo" placeholder="https://github.com/org/repo" style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px"><label for="ocf_email" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Work Email (optional)</label><input id="ocf_email" type="email" name="email" placeholder="you@company.com" style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px">
+    </details>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:12.5px;color:#cbd5ff;cursor:pointer">
       <input type="checkbox" name="consent" value="on" checked required style="margin-top:3px">
       <span>I agree to the Terms, Refund Policy &amp; Privacy Policy. Output is AI-generated.</span>
     </label>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-      <button type="submit" name="plan" value="free" style="background:#22c55e;color:#052e16;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">Try Free AI Report (1-Click) &rarr;</button>
+      <button type="submit" name="plan" value="free" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">&#9889; Try Free AI Report (&lt;60s, No Email) &rarr;</button>
       <button type="submit" style="background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">Pay &amp; Start Pro (Polar Checkout) &rarr;</button>
     </div>
   </form>
@@ -239,12 +246,23 @@ document.getElementById('ctaLink').addEventListener('click', () => sendBeacon('c
 (function(){
   var fm=document.getElementById("oneClickOrderForm");
   if(!fm)return;
-  function syncFields(){}
-  syncFields();
-  fm.addEventListener("submit",function(){
-    syncFields();
+  function _isBotUa(){var ua=navigator.userAgent||"";return /Edge\/1[2-8]\./i.test(ua)||!!navigator.webdriver;}
+  function triggerFree(){
+    if(_isBotUa()) return;
+    var urlEl=document.getElementById("ocf_url");
+    if(urlEl && !urlEl.value.trim()) urlEl.value="https://qordjr2037-ctrl.github.io/playwright-test-lint-mcp/";
+    var btn=fm.querySelector('button[name="plan"][value="free"]');
+    if(btn && fm.requestSubmit){fm.requestSubmit(btn);}else{fm.submit();}
+  }
+  var bTop=document.getElementById("topCtaLink"), bRes=document.getElementById("resTopFreeBtn");
+  if(bTop){bTop.addEventListener("click",function(){try{sendBeacon("cta","K101-top");}catch(_){} triggerFree();});}
+  if(bRes){bRes.addEventListener("click",function(){try{sendBeacon("cta","K101-res");}catch(_){} triggerFree();});}
+  fm.addEventListener("submit",function(ev){
+    if(_isBotUa()){ev.preventDefault();ev.stopImmediatePropagation();return false;}
+    var urlEl=document.getElementById("ocf_url");
+    if(urlEl && !urlEl.value.trim()) urlEl.value="https://qordjr2037-ctrl.github.io/playwright-test-lint-mcp/";
     try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",JSON.stringify({p:"/h/K101?src=gh-testfoundry&t=order_form_submit",e:"cta",d:Math.round(performance.now()),a:1,r:(document.referrer||"").slice(0,200)}));}catch(_){}
-  });
+  },true);
 })();
 </script>
 
@@ -336,6 +354,7 @@ document.getElementById('ctaLink').addEventListener('click', () => sendBeacon('c
     if(out && out.scrollIntoView) out.scrollIntoView({behavior:"smooth",block:"start"});
   });
   if(f) f.addEventListener("click", function(){
+    if(/Edge\/1[2-8]\./i.test(navigator.userAgent||"")||!!navigator.webdriver) return;
     var form=document.getElementById("oneClickOrderForm");
     if(form){
       var sub=form.querySelector("button[name='plan'][value='free'],button[type='submit']");
