@@ -68,13 +68,15 @@
 
 <script>
 const BEACON_URL = 'https://4eok.185.8.106.224.sslip.io/api/b';
+const _t0 = Date.now(); let _act = 0;
 function sendBeacon(t, extra) {
   try {
-    const u = new URL(BEACON_URL);
-    u.searchParams.set('src', 'gh-testfoundry');
-    u.searchParams.set('t', t);
-    if (extra) u.searchParams.set('m', String(extra).slice(0, 60));
-    navigator.sendBeacon ? navigator.sendBeacon(u.toString()) : fetch(u.toString(), { mode: 'no-cors' });
+    const isL = (t === 'load');
+    if (!isL) _act++;
+    let p = '/h/K101?src=gh-testfoundry&t=' + encodeURIComponent(t);
+    if (extra) p += '&m=' + encodeURIComponent(String(extra).slice(0, 40));
+    const payload = JSON.stringify({p:p, e:isL?'load':'act', d:Date.now()-_t0, a:_act, r:(document.referrer||'').slice(0,200)});
+    navigator.sendBeacon ? navigator.sendBeacon(BEACON_URL, payload) : fetch(BEACON_URL, { method:'POST', body:payload, mode:'no-cors', keepalive:true });
   } catch (e) {}
 }
 
