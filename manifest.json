@@ -1,0 +1,28 @@
+{
+  "manifest_version": "0.2",
+  "name": "playwright-test-lint-mcp",
+  "version": "1.0.0",
+  "description": "Lint Playwright and Cypress E2E test files against 12 flakiness, selector, and CI reliability rules with concrete fixes.",
+  "author": {
+    "name": "DeskWorks-AI"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "lint_playwright_test",
+      "description": "Lint a Playwright or Cypress E2E test file against 12 flakiness, selector, and CI reliability rules."
+    },
+    {
+      "name": "score_e2e_flakiness_suite",
+      "description": "Audit multiple Playwright/Cypress E2E test files and return an overall stability score (0-100) and CI merge-gate recommendation."
+    }
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,28 @@
+{
+  "name": "playwright-test-lint-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency local stdio MCP server & CLI to lint Playwright and Cypress E2E tests against 12 flakiness and selector anti-pattern rules.",
+  "main": "index.js",
+  "bin": {
+    "playwright-test-lint-mcp": "index.js"
+  },
+  "scripts": {
+    "test": "node test.js",
+    "start": "node index.js"
+  },
+  "keywords": [
+    "mcp",
+    "playwright",
+    "cypress",
+    "e2e",
+    "flaky-tests",
+    "qa",
+    "linter"
+  ],
+  "author": "DeskWorks-AI",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/playwright-test-lint-mcp"
+  }
+}

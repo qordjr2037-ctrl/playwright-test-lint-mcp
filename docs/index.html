@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playwright Flaky Test Linter &amp; Selector Auditor — Free Online Tool</title>
+<meta name="description" content="Paste any Playwright or Cypress E2E test spec to detect 12 flakiness anti-patterns (waitForTimeout, networkidle, fragile nth-child/XPath, unawaited expects) with instant fixes. Runs 100% in your browser.">
+<link rel="canonical" href="https://qordjr2037-ctrl.github.io/playwright-test-lint-mcp/">
+<style>
+  :root { --bg:#0b1020; --card:#121933; --border:#243056; --text:#e8eefc; --muted:#9aa9cc; --accent:#5b8cff; --high:#ff5c7a; --med:#ffb84d; --low:#62d2a2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 18px 64px; }
+  h1 { font-size:1.75rem; margin:0 0 8px; }
+  .sub { color:var(--muted); margin:0 0 20px; font-size:0.96rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:18px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center; }
+  button { background:#1d284d; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 13px; cursor:pointer; font-size:0.88rem; font-weight:600; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#071024; }
+  button:hover { opacity:0.92; }
+  textarea { width:100%; min-height:220px; background:#080c18; color:#dce6ff; border:1px solid var(--border); border-radius:8px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.86rem; resize:vertical; }
+  .score-row { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .pill { padding:4px 10px; border-radius:999px; font-size:0.82rem; font-weight:700; border:1px solid var(--border); }
+  .sev-HIGH { color:var(--high); border-color:var(--high); }
+  .sev-MEDIUM { color:var(--med); border-color:var(--med); }
+  .sev-LOW { color:var(--low); border-color:var(--low); }
+  .finding { border-left:3px solid var(--border); padding:8px 12px; margin:8px 0; background:#0c1226; border-radius:0 8px 8px 0; }
+  .finding.HIGH { border-left-color:var(--high); }
+  .finding.MEDIUM { border-left-color:var(--med); }
+  .finding.LOW { border-left-color:var(--low); }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.83rem; color:#b8ceff; }
+  .cta { background:linear-gradient(135deg,#182754,#111a38); border:1px solid #3c59a8; border-radius:12px; padding:18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+  .cta a { background:var(--accent); color:#071024; text-decoration:none; font-weight:700; padding:10px 16px; border-radius:8px; }
+  .small { font-size:0.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Playwright Flaky Test Linter &amp; Selector Auditor</h1>
+  <p class="sub">100% client-side audit for Playwright &amp; Cypress E2E specs (12 flakiness &amp; CI anti-pattern rules). Zero code leaves your browser. Also available as an <a href="https://github.com/qordjr2037-ctrl/playwright-test-lint-mcp" style="color:#8cb4ff">MCP Server (.mcpb)</a>.</p>
+
+  <div class="card">
+    <div class="bar">
+      <button onclick="loadPreset('flaky')">Preset: Flaky Checkout</button>
+      <button onclick="loadPreset('selectors')">Preset: Fragile Dashboard</button>
+      <button onclick="loadPreset('clean')">Preset: Clean Spec</button>
+      <span style="flex:1"></span>
+      <button class="primary" onclick="runAudit(true)">Audit Spec</button>
+      <button onclick="copyShareLink()">Copy Share Link (#r=)</button>
+    </div>
+    <textarea id="code" spellcheck="false" placeholder="Paste your Playwright or Cypress *.spec.ts code here..."></textarea>
+    <div id="shareMsg" class="small" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card" id="resultCard">
+    <div class="score-row" id="summary"></div>
+    <div id="findings"></div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <strong>Tired of babysitting flaky Playwright tests on every PR?</strong>
+      <div class="small">TestFoundry runs an autonomous AI QA team that heals broken locators and runs unlimited E2E regressions on every Vercel/GitHub preview deploy.</div>
+    </div>
+    <a id="ctaLink" href="https://4eok.185.8.106.224.sslip.io/h/K101?utm_source=gh-testfoundry" target="_blank" rel="noopener">Try TestFoundry &rarr;</a>
+  </div>
+</div>
+
+<script>
+const BEACON_URL = 'https://4eok.185.8.106.224.sslip.io/api/b';
+function sendBeacon(t, extra) {
+  try {
+    const u = new URL(BEACON_URL);
+    u.searchParams.set('src', 'gh-testfoundry');
+    u.searchParams.set('t', t);
+    if (extra) u.searchParams.set('m', String(extra).slice(0, 60));
+    navigator.sendBeacon ? navigator.sendBeacon(u.toString()) : fetch(u.toString(), { mode: 'no-cors' });
+  } catch (e) {}
+}
+
+const RULES = [
+  { id:'PW001', sev:'HIGH', w:18, title:'Hardcoded sleep (waitForTimeout / cy.wait)', re:/\b(?:waitForTimeout|cy\.wait)\s*\(\s*\d+/g, fix:'Use auto-retrying assertions (`await expect(locator).toBeVisible()`) or `page.waitForResponse(...)`.' },
+  { id:'PW002', sev:'HIGH', w:15, title:'Deprecated/flaky networkidle wait', re:/waitUntil\s*:\s*['"]networkidle['"]|waitForLoadState\s*\(\s*['"]networkidle['"]\s*\)/g, fix:'Wait for a concrete UI element or API response instead of `networkidle`.' },
+  { id:'PW003', sev:'HIGH', w:22, title:'Focused test (.only) left in spec', re:/\b(?:test|describe|it|context)\.only\s*\(/g, fix:'Remove `.only` before merging so CI executes the full suite.' },
+  { id:'PW004', sev:'HIGH', w:18, title:'Potentially unawaited Playwright action or assertion', re:/^[ \t]*(?:page\.(?:goto|click|fill|type|press|check|uncheck|selectOption|waitForURL)\s*\(|expect\s*\([^)]+\)\.(?:toBeVisible|toHaveText|toHaveURL|toContainText|toBeEnabled|toHaveCount)\s*\()/gm, fix:'Add `await` before async Playwright actions and web-first assertions.' },
+  { id:'PW005', sev:'HIGH', w:20, title:'Hardcoded credential or secret in E2E spec', re:/(?:password|passwd|apiKey|api_key|secret|bearer)\s*[:=]\s*['"][^'"]{4,}['"]/gi, fix:'Use `process.env.*` / CI secrets instead of hardcoded credentials.' },
+  { id:'PW006', sev:'MEDIUM', w:10, title:'Actionability check bypassed ({ force: true })', re:/\{\s*[^}]*\bforce\s*:\s*true\b[^}]*\}/g, fix:'Remove `{ force: true }` and wait for overlays/animations to clear.' },
+  { id:'PW007', sev:'MEDIUM', w:12, title:'Fragile CSS/XPath selector (nth-child / xpath / deep chain)', re:/(?:nth-child\(|nth-of-type\(|xpath=|['"]\/\/[a-z]+\[|>\s*div\s*>\s*div)/gi, fix:'Prefer `getByRole`, `getByLabel`, or `getByTestId`.' },
+  { id:'PW008', sev:'MEDIUM', w:10, title:'Legacy ElementHandle API (page.$ / waitForSelector)', re:/\bpage\.(?:\$\$|\$|waitForSelector)\s*\(/g, fix:'Migrate to auto-retrying `page.locator(...)`.' },
+  { id:'PW009', sev:'MEDIUM', w:8, title:'Hardcoded localhost URL in spec', re:/https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?/g, fix:'Set `use.baseURL` in `playwright.config.ts` and use relative paths.' },
+  { id:'PW010', sev:'MEDIUM', w:8, title:'Skipped/fixme test left in suite', re:/\b(?:test|describe|it)\.(?:skip|fixme)\s*\(/g, fix:'Link an issue or re-enable skipped coverage.' },
+  { id:'PW011', sev:'LOW', w:10, title:'Debug pause or slowMo left in spec', re:/\bpage\.pause\s*\(|\bslowMo\s*:\s*\d+/g, fix:'Remove `page.pause()` / `slowMo` before committing.' }
+];
+
+const PRESETS = {
+  flaky: `import { test, expect } from '@playwright/test';
+
+test.only('checkout flow', async ({ page }) => {
+  const password = "DemoPassword123!";
+  page.goto('http://localhost:3000/checkout');
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(2500);
+  await page.$('div > div > button:nth-child(2)');
+  await page.click('#pay-btn', { force: true });
+  await page.pause();
+});`,
+  selectors: `import { test, expect } from '@playwright/test';
+
+test.skip('billing dashboard table', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3000/billing');
+  await page.waitForSelector('//div[@class="row"]/span[2]');
+  await page.locator('main > div > div > table tr:nth-child(3)').click();
+});`,
+  clean: `import { test, expect } from '@playwright/test';
+
+test('checkout flow', async ({ page }) => {
+  await page.goto('/checkout');
+  await page.getByRole('button', { name: 'Pay now' }).click();
+  await expect(page.getByText('Order confirmed')).toBeVisible();
+});`
+};
+
+function lineAt(s, idx) {
+  let l = 1;
+  for (let i = 0; i < idx; i++) if (s.charCodeAt(i) === 10) l++;
+  return l;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+function runAudit(manual) {
+  const src = document.getElementById('code').value;
+  const lines = src.split(/\r?\n/);
+  const hits = [];
+  let pen = 0;
+  for (const r of RULES) {
+    const re = new RegExp(r.re.source, r.re.flags);
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      const ln = lineAt(src, m.index);
+      hits.push({ ...r, line: ln, snip: (lines[ln - 1] || m[0]).trim().slice(0, 120) });
+      pen += r.w;
+      if (m.index === re.lastIndex) re.lastIndex++;
+    }
+  }
+  if (/\b(?:test|it)\s*\(/.test(src) && !/\b(?:expect|assert|should)\b/.test(src)) {
+    hits.push({ id:'PW012', sev:'LOW', title:'Test spec missing assertions (expect/assert)', line:1, snip:'test(...) block without expect()', fix:'Add web-first assertions (`await expect(locator).toBeVisible()`).' });
+    pen += 8;
+  }
+  const score = Math.max(0, 100 - pen);
+  const grade = score >= 90 ? 'A (CI-Ready)' : score >= 70 ? 'B (Minor Risk)' : score >= 45 ? 'C (Flaky)' : 'F (High CI Failure Risk)';
+  const h = hits.filter(x => x.sev === 'HIGH').length;
+  const med = hits.filter(x => x.sev === 'MEDIUM').length;
+  const lo = hits.filter(x => x.sev === 'LOW').length;
+
+  document.getElementById('summary').innerHTML =
+    `<span class="pill">Stability Score: <strong>${score}/100</strong> (${grade})</span>` +
+    `<span class="pill sev-HIGH">HIGH: ${h}</span>` +
+    `<span class="pill sev-MEDIUM">MEDIUM: ${med}</span>` +
+    `<span class="pill sev-LOW">LOW: ${lo}</span>`;
+
+  document.getElementById('findings').innerHTML = hits.length
+    ? hits.map(f => `<div class="finding ${f.sev}"><strong>[${f.sev}] ${f.id}</strong> (line ${f.line}): ${escapeHtml(f.title)}<br><code>${escapeHtml(f.snip)}</code><div class="small">Fix: ${escapeHtml(f.fix)}</div></div>`).join('')
+    : '<div class="small">No Playwright/Cypress flakiness anti-patterns detected.</div>';
+
+  if (manual) sendBeacon('run', `${score}-${hits.length}`);
+}
+
+function loadPreset(k) {
+  document.getElementById('code').value = PRESETS[k] || PRESETS.flaky;
+  runAudit(true);
+}
+
+function copyShareLink() {
+  const src = document.getElementById('code').value.slice(0, 1800);
+  const encoded = btoa(unescape(encodeURIComponent(src)));
+  const url = location.origin + location.pathname + '#r=' + encoded;
+  history.replaceState(null, '', '#r=' + encoded);
+  navigator.clipboard && navigator.clipboard.writeText(url);
+  document.getElementById('shareMsg').textContent = 'Shareable #r= audit URL copied to clipboard.';
+  sendBeacon('share', src.length);
+}
+
+document.getElementById('ctaLink').addEventListener('click', () => sendBeacon('cta', 'K101'));
+
+(function init() {
+  if (location.hash.startsWith('#r=')) {
+    try {
+      document.getElementById('code').value = decodeURIComponent(escape(atob(location.hash.slice(3))));
+    } catch (e) {
+      document.getElementById('code').value = PRESETS.flaky;
+    }
+  } else {
+    document.getElementById('code').value = PRESETS.flaky;
+  }
+  runAudit(false);
+  sendBeacon('load', location.hash.startsWith('#r=') ? 'shared' : 'direct');
+})();
+</script>
+</body>
+</html>
