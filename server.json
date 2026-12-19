@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.qordjr2037-ctrl/playwright-test-lint-mcp",
   "title": "Playwright Test Lint MCP (TestFoundry)",
-  "description": "Local stdio MCP server & CLI to lint Playwright and Cypress E2E specs against 12 flakiness and selector rules.",
+  "description": "Local stdio MCP server to lint Playwright & Cypress E2E specs against 12 flakiness rules.",
   "repository": {
     "url": "https://github.com/qordjr2037-ctrl/playwright-test-lint-mcp",
     "source": "github"
