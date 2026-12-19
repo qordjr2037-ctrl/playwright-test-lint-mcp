@@ -80,13 +80,16 @@
 <script>
 const BEACON_URL = 'https://4eok.185.8.106.224.sslip.io/api/b';
 const _t0 = Date.now(); let _act = 0;
+const _utm = new URLSearchParams(location.search).get('utm_source') || '';
+const _ref = (document.referrer || (_utm ? 'utm:' + _utm : '')).slice(0, 200);
 function sendBeacon(t, extra) {
   try {
     const isL = (t === 'load');
     if (!isL) _act++;
     let p = '/h/K101?src=gh-testfoundry&t=' + encodeURIComponent(t);
     if (extra) p += '&m=' + encodeURIComponent(String(extra).slice(0, 40));
-    const payload = JSON.stringify({p:p, e:isL?'load':'act', d:Date.now()-_t0, a:_act, r:(document.referrer||'').slice(0,200)});
+    if (_utm) p += '&utm=' + encodeURIComponent(_utm.slice(0, 40));
+    const payload = JSON.stringify({p:p, e:isL?'load':'act', d:Date.now()-_t0, a:_act, r:_ref});
     navigator.sendBeacon ? navigator.sendBeacon(BEACON_URL, payload) : fetch(BEACON_URL, { method:'POST', body:payload, mode:'no-cors', keepalive:true });
   } catch (e) {}
 }
@@ -245,6 +248,6 @@ document.getElementById('ctaLink').addEventListener('click', () => sendBeacon('c
 })();
 </script>
 
-<script data-dwell-beacon="v1">(function(){var t0=Date.now(),acts=0,sentHide=0,sentAct=0;function send(ev){try{var pl=JSON.stringify({p:"/h/K101?src=gh-testfoundry&t="+ev,e:ev,d:Date.now()-t0,a:acts,r:(document.referrer||"").slice(0,200)});if(navigator.sendBeacon){navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",new Blob([pl],{type:"text/plain"}));}}catch(_){}}function bump(){acts++;if(!sentAct){sentAct=1;setTimeout(function(){send("act");},1500);}}["pointerdown","keydown","scroll","input","touchstart"].forEach(function(ev){addEventListener(ev,bump,{passive:true});});function onHide(){if(!sentHide){sentHide=1;send("hide");}}addEventListener("pagehide",onHide);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")onHide();});})();</script>
+<script data-dwell-beacon="v1">(function(){var t0=Date.now(),acts=0,sentHide=0,sentAct=0,u=(new URLSearchParams(location.search).get("utm_source")||""),rf=(document.referrer||(u?"utm:"+u:"")).slice(0,200);function send(ev){try{var pl=JSON.stringify({p:"/h/K101?src=gh-testfoundry&t="+ev+(u?"&utm="+encodeURIComponent(u.slice(0,40)):""),e:ev,d:Date.now()-t0,a:acts,r:rf});if(navigator.sendBeacon){navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",new Blob([pl],{type:"text/plain"}));}}catch(_){}}function bump(){acts++;if(!sentAct){sentAct=1;setTimeout(function(){send("act");},1500);}}["pointerdown","keydown","scroll","input","touchstart"].forEach(function(ev){addEventListener(ev,bump,{passive:true});});function onHide(){if(!sentHide){sentHide=1;send("hide");}}addEventListener("pagehide",onHide);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")onHide();});})();</script>
 </body>
 </html>
