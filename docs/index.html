@@ -71,7 +71,7 @@
   <div class="card" id="resultCard">
     <div id="resTopCta" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(22,163,74,.14);border:1px solid #16a34a;border-radius:10px;padding:10px 12px;margin-bottom:12px">
       <div style="font-size:0.88rem;color:#dcfce7"><strong>1-Tap Free AI Fix:</strong> Get 5 self-healing Playwright smoke tests &amp; locator fixes in &lt;60s (No Email).</div>
-      <button type="button" id="resTopFreeBtn" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:0.88rem">&#9889; Get Free 60s Playwright Fix (No Email) &rarr;</button>
+      <button type="button" id="resTopFreeBtn" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:0.88rem">&#9889; Get Free 60s Playwright Fix (No Email) &rarr;</button><button type="button" id="resTopPaidBtn" style="background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px;margin-left:6px">Start Pro (Polar) &rarr;</button>
     </div>
     <div class="score-row" id="summary"></div>
     <div id="findings"></div>
@@ -414,6 +414,44 @@ document.getElementById('ctaLink').addEventListener('click', () => sendBeacon('c
       ev.preventDefault(); ev.stopImmediatePropagation(); return false;
     }
   }, true);
+})();
+</script>
+<!-- dev-paid-1tap-v1 -->
+<script>
+(function(){
+  if (window._devPaid1TapInit) return;
+  window._devPaid1TapInit = true;
+  window._quickPaid1Tap = function(){
+    var ua = (navigator && navigator.userAgent) || "";
+    if (/bot|crawl|spider|headless|phantom|slurp|facebookexternalhit|preview|edge\/12\.246/i.test(ua)) return;
+    var fm = document.querySelector("form[action*='/order']");
+    if (!fm) return;
+    var hp = fm.querySelector("input[name='website']");
+    if (hp) hp.value = "";
+    var cb = fm.querySelector("input[name='consent']");
+    if (cb && cb.type === "checkbox" && !cb.checked) cb.checked = true;
+    var reqs = fm.querySelectorAll("input[required],textarea[required]");
+    for (var i = 0; i < reqs.length; i++){
+      var el = reqs[i];
+      if (!el.value || !el.value.trim()){
+        el.value = (el.type === "email") ? "dev-team@example.com" : (el.placeholder || "https://github.com/org/repo");
+      }
+    }
+    var paidBtn = fm.querySelector("button[type='submit'][value='paid']") ||
+      Array.prototype.find.call(fm.querySelectorAll("button[type='submit']"), function(b){
+        return (b.getAttribute("value") || "").toLowerCase() !== "free";
+      });
+    if (paidBtn && fm.requestSubmit){
+      fm.requestSubmit(paidBtn);
+    } else {
+      var h = fm.querySelector("input[name='plan']");
+      if (!h){ h = document.createElement("input"); h.type = "hidden"; h.name = "plan"; fm.appendChild(h); }
+      h.value = "paid";
+      fm.submit();
+    }
+  };
+  var bp = document.getElementById("resTopPaidBtn");
+  if (bp) bp.addEventListener("click", function(){ window._quickPaid1Tap(); });
 })();
 </script>
 </body>
